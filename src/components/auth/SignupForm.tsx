@@ -44,10 +44,10 @@ export default function SignupForm() {
       email: "",
       password: "",
       confirmPassword: "",
-      age: '' as any,
+      age: undefined,
       gender: undefined,
-      weight: '' as any,
-      height: '' as any,
+      weight: undefined,
+      height: undefined,
     },
   });
 
@@ -81,6 +81,7 @@ export default function SignupForm() {
       if (error.code === 'auth/email-already-in-use') {
         errorMessage = "This email is already associated with an account.";
       }
+      console.error("Sign up error:", error);
       toast({
         variant: "destructive",
         title: "Sign Up Failed",
@@ -128,11 +129,11 @@ export default function SignupForm() {
               <FormField control={form.control} name="age" render={({ field }) => (
                 <FormItem>
                   <FormLabel>Age</FormLabel>
-                  <FormControl><Input type="number" placeholder="30" {...field} /></FormControl>
+                  <FormControl><Input type="number" placeholder="30" {...field} value={field.value ?? ''} /></FormControl>
                   <FormMessage />
                 </FormItem>
               )} />
-               <FormField control={form.control} name="gender" render={({ field }) => (
+               <FormField control={form.control} name="gender" render={({ field }) | (
                 <FormItem>
                   <FormLabel>Gender</FormLabel>
                    <Select onValueChange={field.onChange} defaultValue={field.value}>
@@ -149,14 +150,14 @@ export default function SignupForm() {
               <FormField control={form.control} name="weight" render={({ field }) => (
                 <FormItem>
                   <FormLabel>Weight (kg)</FormLabel>
-                  <FormControl><Input type="number" placeholder="70" {...field} /></FormControl>
+                  <FormControl><Input type="number" placeholder="70" {...field} value={field.value ?? ''} /></FormControl>
                   <FormMessage />
                 </FormItem>
               )} />
               <FormField control={form.control} name="height" render={({ field }) => (
                 <FormItem>
                   <FormLabel>Height (cm)</FormLabel>
-                  <FormControl><Input type="number" placeholder="175" {...field} /></FormControl>
+                  <FormControl><Input type="number" placeholder="175" {...field} value={field.value ?? ''} /></FormControl>
                   <FormMessage />
                 </FormItem>
               )} />
