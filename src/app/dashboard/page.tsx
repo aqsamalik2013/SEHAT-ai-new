@@ -10,8 +10,9 @@ import RecentAnalyses from '@/components/dashboard/RecentAnalyses';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { Stethoscope } from 'lucide-react';
+import { Stethoscope, User, History } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 export default function DashboardPage() {
   const { user } = useAuth();
@@ -47,15 +48,14 @@ export default function DashboardPage() {
           Welcome Back, {profile?.fullName.split(' ')[0] || 'User'}!
         </h1>
       )}
-      
-      <div className="grid gap-8 lg:grid-cols-3">
-        <div className="lg:col-span-1 space-y-8">
-          {loading ? (
-             <Skeleton className="h-80 rounded-lg" />
-          ) : (
-            profile && <UserProfile profile={profile} />
-          )}
-          <Card>
+
+      <Tabs defaultValue="profile" className="grid gap-8 lg:grid-cols-3">
+        <div className="lg:col-span-1 flex flex-col gap-8">
+          <TabsList className="grid w-full grid-cols-2">
+              <TabsTrigger value="profile"><User className="mr-2"/>Profile</TabsTrigger>
+              <TabsTrigger value="history"><History className="mr-2"/>History</TabsTrigger>
+          </TabsList>
+           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Stethoscope className="text-primary"/> New Analysis
@@ -69,10 +69,20 @@ export default function DashboardPage() {
             </CardContent>
           </Card>
         </div>
+
         <div className="lg:col-span-2">
-          {user && <RecentAnalyses userId={user.uid} />}
+          <TabsContent value="profile">
+            {loading ? (
+              <Skeleton className="h-[500px] rounded-lg" />
+            ) : (
+              profile && <UserProfile profile={profile} />
+            )}
+          </TabsContent>
+          <TabsContent value="history">
+            {user && <RecentAnalyses userId={user.uid} />}
+          </TabsContent>
         </div>
-      </div>
+      </Tabs>
     </div>
   );
 }
