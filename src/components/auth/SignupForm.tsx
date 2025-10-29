@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useForm } from "react-hook-form";
@@ -16,6 +17,8 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Loader2 } from "lucide-react";
 import Link from "next/link";
+import { errorEmitter } from "@/firebase/error-emitter";
+import { FirestorePermissionError } from "@/firebase/errors";
 
 const formSchema = z.object({
   fullName: z.string().min(2, "Full name must be at least 2 characters."),
@@ -44,10 +47,10 @@ export default function SignupForm() {
       email: "",
       password: "",
       confirmPassword: "",
-      age: undefined,
+      age: 0,
       gender: undefined,
-      weight: undefined,
-      height: undefined,
+      weight: 0,
+      height: 0,
     },
   });
 
@@ -61,14 +64,26 @@ export default function SignupForm() {
         displayName: values.fullName,
       });
 
-      await setDoc(doc(db, "users", user.uid), {
+      const userProfileData = {
         fullName: values.fullName,
         email: values.email,
         age: values.age,
         gender: values.gender,
         weight: values.weight,
         height: values.height,
-      });
+      };
+
+      const userDocRef = doc(db, "users", user.uid);
+
+      setDoc(userDocRef, userProfileData)
+        .catch((serverError) => {
+          const permissionError = new FirestorePermissionError({
+            path: userDocRef.path,
+            operation: 'create',
+            requestResourceData: userProfileData,
+          });
+          errorEmitter.emit('permission-error', permissionError);
+        });
 
       toast({
         title: "Account Created",
@@ -77,6 +92,13 @@ export default function SignupForm() {
       router.push("/dashboard");
 
     } catch (error: any) {
+      if (error instanceof FirestorePermissionError) {
+        // The permission error is already handled by the emitter,
+        // but we need to stop the loading state.
+        setIsLoading(false);
+        return; // Stop execution to prevent showing a generic error toast.
+      }
+      
       let errorMessage = "An unknown error occurred.";
       if (error.code === 'auth/email-already-in-use') {
         errorMessage = "This email is already associated with an account.";
@@ -88,7 +110,11 @@ export default function SignupForm() {
         description: errorMessage,
       });
     } finally {
-      setIsLoading(false);
+      // Don't set loading to false if a permission error was caught,
+      // as the error boundary will take over.
+      if (!(event?.constructor.name === 'FirestorePermissionError')) {
+        setIsLoading(false);
+      }
     }
   }
 
@@ -129,7 +155,7 @@ export default function SignupForm() {
               <FormField control={form.control} name="age" render={({ field }) => (
                 <FormItem>
                   <FormLabel>Age</FormLabel>
-                  <FormControl><Input type="number" placeholder="30" {...field} value={field.value ?? ''} /></FormControl>
+                  <FormControl><Input type="number" placeholder="30" {...field} /></FormControl>
                   <FormMessage />
                 </FormItem>
               )} />
@@ -150,14 +176,14 @@ export default function SignupForm() {
               <FormField control={form.control} name="weight" render={({ field }) => (
                 <FormItem>
                   <FormLabel>Weight (kg)</FormLabel>
-                  <FormControl><Input type="number" placeholder="70" {...field} value={field.value ?? ''} /></FormControl>
+                  <FormControl><Input type="number" placeholder="70" {...field} /></FormControl>
                   <FormMessage />
                 </FormItem>
               )} />
               <FormField control={form.control} name="height" render={({ field }) => (
                 <FormItem>
                   <FormLabel>Height (cm)</FormLabel>
-                  <FormControl><Input type="number" placeholder="175" {...field} value={field.value ?? ''} /></FormControl>
+                  <FormControl><Input type="number" placeholder="175" {...field} /></FormControl>
                   <FormMessage />
                 </FormItem>
               )} />
