@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useForm } from "react-hook-form";
+import { useForm, useFormContext } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { Button } from "@/components/ui/button";
@@ -20,6 +20,7 @@ import Link from "next/link";
 import { errorEmitter } from "@/firebase/error-emitter";
 import { FirestorePermissionError } from "@/firebase/errors";
 import { Textarea } from "../ui/textarea";
+import { Progress } from "../ui/progress";
 
 const formSchema = z.object({
   fullName: z.string().min(2, "Full name must be at least 2 characters."),
@@ -38,10 +39,15 @@ const formSchema = z.object({
 });
 
 
+const Step1Fields: (keyof z.infer<typeof formSchema>)[] = ["fullName", "email", "password", "confirmPassword"];
+const Step2Fields: (keyof z.infer<typeof formSchema>)[] = ["age", "gender", "weight", "height", "allergies", "medicalHistory"];
+
+
 export default function SignupForm() {
   const { toast } = useToast();
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
+  const [step, setStep] = useState(1);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -58,6 +64,13 @@ export default function SignupForm() {
       medicalHistory: "",
     },
   });
+
+  const handleNext = async () => {
+    const isValid = await form.trigger(Step1Fields);
+    if (isValid) {
+      setStep(2);
+    }
+  };
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
@@ -82,7 +95,7 @@ export default function SignupForm() {
 
       const userDocRef = doc(db, "users", user.uid);
 
-      setDoc(userDocRef, userProfileData)
+      await setDoc(userDocRef, userProfileData)
         .catch((serverError) => {
           const permissionError = new FirestorePermissionError({
             path: userDocRef.path,
@@ -102,10 +115,7 @@ export default function SignupForm() {
 
     } catch (error: any) {
       if (error instanceof FirestorePermissionError) {
-        // The permission error is already handled by the emitter,
-        // but we need to stop the loading state.
         setIsLoading(false);
-        // The listener will throw, so we don't show a generic toast.
         return; 
       }
       
@@ -119,9 +129,8 @@ export default function SignupForm() {
         title: "Sign Up Failed",
         description: errorMessage,
       });
+      setStep(1); // Go back to step 1 if auth fails
     } finally {
-      // This check might be redundant if the FirestorePermissionError is always thrown
-      // but it's a safe guard.
       if (!(error instanceof FirestorePermissionError)) {
         setIsLoading(false);
       }
@@ -133,91 +142,119 @@ export default function SignupForm() {
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)}>
           <CardContent className="pt-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <FormField control={form.control} name="fullName" render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Full Name</FormLabel>
-                  <FormControl><Input placeholder="John Doe" {...field} /></FormControl>
-                  <FormMessage />
-                </FormItem>
-              )} />
-              <FormField control={form.control} name="email" render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Email</FormLabel>
-                  <FormControl><Input placeholder="name@example.com" {...field} /></FormControl>
-                  <FormMessage />
-                </FormItem>
-              )} />
-              <FormField control={form.control} name="password" render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Password</FormLabel>
-                  <FormControl><Input type="password" placeholder="••••••••" {...field} /></FormControl>
-                  <FormMessage />
-                </FormItem>
-              )} />
-              <FormField control={form.control} name="confirmPassword" render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Confirm Password</FormLabel>
-                  <FormControl><Input type="password" placeholder="••••••••" {...field} /></FormControl>
-                  <FormMessage />
-                </FormItem>
-              )} />
-              <FormField control={form.control} name="age" render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Age</FormLabel>
-                  <FormControl><Input type="number" placeholder="30" {...field} /></FormControl>
-                  <FormMessage />
-                </FormItem>
-              )} />
-               <FormField control={form.control} name="gender" render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Gender</FormLabel>
-                   <Select onValueChange={field.onChange} defaultValue={field.value}>
-                    <FormControl><SelectTrigger><SelectValue placeholder="Select gender" /></SelectTrigger></FormControl>
-                    <SelectContent>
-                      <SelectItem value="Male">Male</SelectItem>
-                      <SelectItem value="Female">Female</SelectItem>
-                      <SelectItem value="Other">Other</SelectItem>
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )} />
-              <FormField control={form.control} name="weight" render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Weight (kg)</FormLabel>
-                  <FormControl><Input type="number" placeholder="70" {...field} /></FormControl>
-                  <FormMessage />
-                </FormItem>
-              )} />
-              <FormField control={form.control} name="height" render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Height (cm)</FormLabel>
-                  <FormControl><Input type="number" placeholder="175" {...field} /></FormControl>
-                  <FormMessage />
-                </FormItem>
-              )} />
-               <FormField control={form.control} name="allergies" render={({ field }) => (
-                <FormItem className="md:col-span-2">
-                  <FormLabel>Allergies (optional)</FormLabel>
-                  <FormControl><Textarea placeholder="e.g., Penicillin, Peanuts, Pollen" {...field} /></FormControl>
-                  <FormMessage />
-                </FormItem>
-              )} />
-               <FormField control={form.control} name="medicalHistory" render={({ field }) => (
-                <FormItem className="md:col-span-2">
-                  <FormLabel>Past Medical History (optional)</FormLabel>
-                  <FormControl><Textarea placeholder="e.g., Asthma, Hypertension, Diabetes" {...field} /></FormControl>
-                  <FormMessage />
-                </FormItem>
-              )} />
+            <div className="mb-6">
+                <Progress value={step === 1 ? 50 : 100} className="w-full" />
+                <p className="text-center text-sm text-muted-foreground mt-2">Step {step} of 2</p>
             </div>
+          
+            {step === 1 && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <FormField control={form.control} name="fullName" render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Full Name</FormLabel>
+                    <FormControl><Input placeholder="John Doe" {...field} /></FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )} />
+                <FormField control={form.control} name="email" render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Email</FormLabel>
+                    <FormControl><Input placeholder="name@example.com" {...field} /></FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )} />
+                <FormField control={form.control} name="password" render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Password</FormLabel>
+                    <FormControl><Input type="password" placeholder="••••••••" {...field} /></FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )} />
+                <FormField control={form.control} name="confirmPassword" render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Confirm Password</FormLabel>
+                    <FormControl><Input type="password" placeholder="••••••••" {...field} /></FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )} />
+              </div>
+            )}
+
+            {step === 2 && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <FormField control={form.control} name="age" render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Age</FormLabel>
+                    <FormControl><Input type="number" placeholder="30" {...field} /></FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )} />
+                <FormField control={form.control} name="gender" render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Gender</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <FormControl><SelectTrigger><SelectValue placeholder="Select gender" /></SelectTrigger></FormControl>
+                      <SelectContent>
+                        <SelectItem value="Male">Male</SelectItem>
+                        <SelectItem value="Female">Female</SelectItem>
+                        <SelectItem value="Other">Other</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )} />
+                <FormField control={form.control} name="weight" render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Weight (kg)</FormLabel>
+                    <FormControl><Input type="number" placeholder="70" {...field} /></FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )} />
+                <FormField control={form.control} name="height" render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Height (cm)</FormLabel>
+                    <FormControl><Input type="number" placeholder="175" {...field} /></FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )} />
+                <FormField control={form.control} name="allergies" render={({ field }) => (
+                  <FormItem className="md:col-span-2">
+                    <FormLabel>Allergies (optional)</FormLabel>
+                    <FormControl><Textarea placeholder="e.g., Penicillin, Peanuts, Pollen" {...field} /></FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )} />
+                <FormField control={form.control} name="medicalHistory" render={({ field }) => (
+                  <FormItem className="md:col-span-2">
+                    <FormLabel>Past Medical History (optional)</FormLabel>
+                    <FormControl><Textarea placeholder="e.g., Asthma, Hypertension, Diabetes" {...field} /></FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )} />
+              </div>
+            )}
           </CardContent>
+
           <CardFooter className="flex flex-col gap-4">
-            <Button type="submit" className="w-full" disabled={isLoading}>
-              {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Create Account
-            </Button>
+            <div className="w-full flex justify-between gap-4">
+              {step === 2 && (
+                <Button type="button" variant="outline" onClick={() => setStep(1)} className="w-full">
+                  Back
+                </Button>
+              )}
+              {step === 1 && (
+                <Button type="button" onClick={handleNext} className="w-full">
+                  Next
+                </Button>
+              )}
+              {step === 2 && (
+                <Button type="submit" className="w-full" disabled={isLoading}>
+                  {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                  Create Account
+                </Button>
+              )}
+            </div>
+
             <p className="text-sm text-muted-foreground">
               Already have an account?{" "}
               <Link href="/login" className="font-medium text-primary hover:underline">
