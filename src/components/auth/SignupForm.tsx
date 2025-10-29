@@ -133,7 +133,7 @@ export default function SignupForm() {
                   <FormMessage />
                 </FormItem>
               )} />
-               <FormField control={form.control} name="gender" render={({ field }) | (
+               <FormField control={form.control} name="gender" render={({ field }) => (
                 <FormItem>
                   <FormLabel>Gender</FormLabel>
                    <Select onValueChange={field.onChange} defaultValue={field.value}>
