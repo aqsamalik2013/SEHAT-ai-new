@@ -49,9 +49,9 @@ export default function DashboardPage() {
         </h1>
       )}
 
-      <Tabs defaultValue="profile" className="grid gap-8 lg:grid-cols-3">
+      <Tabs defaultValue="profile" className="grid gap-8 lg:grid-cols-4">
         <div className="lg:col-span-1 flex flex-col gap-8">
-          <TabsList className="grid w-full grid-cols-2">
+          <TabsList className="grid w-full grid-rows-2 h-auto">
               <TabsTrigger value="profile"><User className="mr-2"/>Profile</TabsTrigger>
               <TabsTrigger value="history"><History className="mr-2"/>History</TabsTrigger>
           </TabsList>
@@ -70,7 +70,7 @@ export default function DashboardPage() {
           </Card>
         </div>
 
-        <div className="lg:col-span-2">
+        <div className="lg:col-span-3">
           <TabsContent value="profile">
             {loading ? (
               <Skeleton className="h-[500px] rounded-lg" />
