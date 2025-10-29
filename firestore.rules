@@ -1,17 +1,21 @@
-
 rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Allow users to create, read, and update their own profile document.
+
+    // Users can create their own profile, and only read their own.
+    // No one can update or delete user profiles through the client.
     match /users/{userId} {
-      allow read, update: if request.auth != null && request.auth.uid == userId;
-      allow create: if request.auth != null;
+      allow read: if request.auth != null && request.auth.uid == userId;
+      allow create: if request.auth != null && request.auth.uid == userId;
+      allow update, delete: if false;
     }
 
-    // Allow users to create and read their own analysis entries.
-    match /analyses/{userId}/{document=**} {
+    // Users can create and read their own analysis entries.
+    match /analyses/{userId}/entries/{entryId} {
       allow read, create: if request.auth != null && request.auth.uid == userId;
+      allow update, delete: if false;
     }
+
   }
 }
