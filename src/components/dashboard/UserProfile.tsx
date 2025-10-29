@@ -1,5 +1,22 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+
+"use client"
+
+import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Separator } from "../ui/separator";
+import { useAuth } from "@/hooks/use-auth";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import * as z from "zod";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "../ui/form";
+import { Input } from "../ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
+import { Textarea } from "../ui/textarea";
+import { Button } from "../ui/button";
+import { useState } from "react";
+import { Loader2 } from "lucide-react";
+import { doc, setDoc } from "firebase/firestore";
+import { db } from "@/lib/firebase";
+import { useToast } from "@/hooks/use-toast";
 
 export type UserProfileData = {
   fullName: string;
@@ -13,37 +30,165 @@ export type UserProfileData = {
 
 interface UserProfileProps {
   profile: UserProfileData;
+  onProfileUpdate: (newProfile: UserProfileData) => void;
 }
 
-const ProfileDetail = ({ label, value, isBlock = false }: { label: string, value?: string | number, isBlock?: boolean }) => {
-  if (!value) return null;
+const formSchema = z.object({
+  fullName: z.string().min(2, "Full name must be at least 2 characters."),
+  age: z.coerce.number().int().positive("Please enter a valid age."),
+  gender: z.enum(["Male", "Female", "Other"]),
+  weight: z.coerce.number().positive("Please enter a valid weight in kg."),
+  height: z.coerce.number().positive("Please enter a valid height in cm."),
+  allergies: z.string().optional(),
+  medicalHistory: z.string().optional(),
+});
+
+const ProfileDetail = ({ label, value }: { label: string; value?: string | number }) => {
+  if (value === null || value === undefined) return null;
+  const displayValue = typeof value === 'string' && !value.trim() ? "None specified" : value;
 
   return (
-    <div className={`flex justify-between ${isBlock ? 'flex-col items-start' : 'items-center'} border-b pb-2 last:border-b-0`}>
+    <div>
       <p className="text-sm text-muted-foreground">{label}</p>
-      <p className={`font-semibold text-foreground ${isBlock ? 'text-sm mt-1' : ''}`}>{value}</p>
+      <p className="font-semibold text-foreground mt-1">{displayValue}</p>
     </div>
   );
 };
 
+export default function UserProfile({ profile, onProfileUpdate }: UserProfileProps) {
+  const { user } = useAuth();
+  const { toast } = useToast();
+  const [isEditing, setIsEditing] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
 
-export default function UserProfile({ profile }: UserProfileProps) {
+  const form = useForm<z.infer<typeof formSchema>>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      ...profile,
+      allergies: profile.allergies || "",
+      medicalHistory: profile.medicalHistory || "",
+    },
+  });
+
+  const onSubmit = async (values: z.infer<typeof formSchema>) => {
+    if (!user) return;
+    setIsLoading(true);
+    try {
+      const userDocRef = doc(db, 'users', user.uid);
+      await setDoc(userDocRef, values, { merge: true });
+      onProfileUpdate(values);
+      setIsEditing(false);
+      toast({ title: "Profile Updated", description: "Your health profile has been successfully saved." });
+    } catch (error) {
+      console.error("Error updating profile:", error);
+      toast({ variant: "destructive", title: "Update Failed", description: "Could not save your profile. Please try again." });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  if (isEditing) {
+    return (
+      <Card>
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)}>
+            <CardHeader>
+              <CardTitle>Edit Your Health Profile</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <FormField control={form.control} name="fullName" render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Full Name</FormLabel>
+                    <FormControl><Input placeholder="John Doe" {...field} /></FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )} />
+                <FormField control={form.control} name="age" render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Age</FormLabel>
+                    <FormControl><Input type="number" placeholder="30" {...field} /></FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )} />
+                <FormField control={form.control} name="gender" render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Gender</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <FormControl><SelectTrigger><SelectValue placeholder="Select gender" /></SelectTrigger></FormControl>
+                      <SelectContent>
+                        <SelectItem value="Male">Male</SelectItem>
+                        <SelectItem value="Female">Female</SelectItem>
+                        <SelectItem value="Other">Other</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )} />
+                <FormField control={form.control} name="weight" render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Weight (kg)</FormLabel>
+                    <FormControl><Input type="number" placeholder="70" {...field} /></FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )} />
+                 <FormField control={form.control} name="height" render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Height (cm)</FormLabel>
+                    <FormControl><Input type="number" placeholder="175" {...field} /></FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )} />
+              </div>
+              <FormField control={form.control} name="allergies" render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Allergies (optional)</FormLabel>
+                    <FormControl><Textarea placeholder="e.g., Penicillin, Peanuts, Pollen" {...field} /></FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )} />
+                <FormField control={form.control} name="medicalHistory" render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Past Medical History (optional)</FormLabel>
+                    <FormControl><Textarea placeholder="e.g., Asthma, Hypertension, Diabetes" {...field} /></FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )} />
+            </CardContent>
+            <CardFooter className="justify-end gap-2">
+              <Button type="button" variant="ghost" onClick={() => setIsEditing(false)}>Cancel</Button>
+              <Button type="submit" disabled={isLoading}>
+                {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                Save Changes
+              </Button>
+            </CardFooter>
+          </form>
+        </Form>
+      </Card>
+    )
+  }
+
   return (
     <Card className="h-full">
-      <CardHeader>
+      <CardHeader className="flex flex-row items-center justify-between">
         <CardTitle>Your Health Profile</CardTitle>
+        <Button variant="outline" onClick={() => setIsEditing(true)}>Edit Profile</Button>
       </CardHeader>
-      <CardContent className="space-y-4">
-        <ProfileDetail label="Full Name" value={profile.fullName} />
-        <ProfileDetail label="Age" value={`${profile.age} years`} />
-        <ProfileDetail label="Gender" value={profile.gender} />
-        <ProfileDetail label="Weight" value={`${profile.weight} kg`} />
-        <ProfileDetail label="Height" value={`${profile.height} cm`} />
+      <CardContent className="space-y-6">
+        <div className="grid grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-6">
+          <ProfileDetail label="Full Name" value={profile.fullName} />
+          <ProfileDetail label="Age" value={`${profile.age} years`} />
+          <ProfileDetail label="Gender" value={profile.gender} />
+          <ProfileDetail label="Weight" value={`${profile.weight} kg`} />
+          <ProfileDetail label="Height" value={`${profile.height} cm`} />
+        </div>
         
-        {(profile.allergies || profile.medicalHistory) && <Separator className="my-4"/>}
+        <Separator />
 
-        <ProfileDetail label="Allergies" value={profile.allergies || "None specified"} isBlock={true}/>
-        <ProfileDetail label="Medical History" value={profile.medicalHistory || "None specified"} isBlock={true}/>
+        <div className="space-y-4">
+          <ProfileDetail label="Allergies" value={profile.allergies} />
+          <ProfileDetail label="Medical History" value={profile.medicalHistory} />
+        </div>
       </CardContent>
     </Card>
   );

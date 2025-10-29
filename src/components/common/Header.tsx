@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from 'next/link';
@@ -16,6 +17,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { ThemeToggle } from '../theme/ThemeToggle';
 
 export default function Header() {
   const { user, loading } = useAuth();
@@ -39,7 +41,8 @@ export default function Header() {
           <HeartPulse className="h-6 w-6 text-primary" />
           <span className="font-bold sm:inline-block">Sehat AI</span>
         </Link>
-        <div className="flex flex-1 items-center justify-end space-x-2">
+        <div className="flex flex-1 items-center justify-end space-x-4">
+          <ThemeToggle />
           {loading ? null : user ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>

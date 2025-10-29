@@ -2,7 +2,7 @@
 "use client";
 
 import { useAuth } from '@/hooks/use-auth';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { doc, getDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import UserProfile, { type UserProfileData } from '@/components/dashboard/UserProfile';
@@ -19,25 +19,30 @@ export default function DashboardPage() {
   const [profile, setProfile] = useState<UserProfileData | null>(null);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
+  const fetchProfile = useCallback(async () => {
     if (user) {
-      const fetchProfile = async () => {
-        setLoading(true);
-        try {
-          const docRef = doc(db, 'users', user.uid);
-          const docSnap = await getDoc(docRef);
-          if (docSnap.exists()) {
-            setProfile(docSnap.data() as UserProfileData);
-          }
-        } catch (error) {
-          console.error("Error fetching profile:", error);
-        } finally {
-          setLoading(false);
+      setLoading(true);
+      try {
+        const docRef = doc(db, 'users', user.uid);
+        const docSnap = await getDoc(docRef);
+        if (docSnap.exists()) {
+          setProfile(docSnap.data() as UserProfileData);
         }
-      };
-      fetchProfile();
+      } catch (error) {
+        console.error("Error fetching profile:", error);
+      } finally {
+        setLoading(false);
+      }
     }
   }, [user]);
+
+  useEffect(() => {
+    fetchProfile();
+  }, [fetchProfile]);
+  
+  const handleProfileUpdate = (newProfile: UserProfileData) => {
+    setProfile(newProfile);
+  };
 
   return (
     <div className="container mx-auto max-w-7xl py-8 px-4">
@@ -60,7 +65,7 @@ export default function DashboardPage() {
               {loading ? (
                 <Skeleton className="h-[500px] rounded-lg" />
               ) : (
-                profile && <UserProfile profile={profile} />
+                profile && <UserProfile profile={profile} onProfileUpdate={handleProfileUpdate} />
               )}
             </TabsContent>
             <TabsContent value="history" className="mt-6">
