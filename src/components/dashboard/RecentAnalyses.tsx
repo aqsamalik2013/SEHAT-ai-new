@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -11,7 +12,8 @@ import { FileText } from "lucide-react";
 interface Analysis {
   id: string;
   symptoms: string;
-  summary: string;
+  analysis: string;
+  recommendations: string;
   createdAt: Timestamp;
 }
 
@@ -65,8 +67,8 @@ export default function RecentAnalyses({ userId }: { userId: string }) {
                   <div className="flex-grow">
                     <p className="font-semibold text-primary">Symptoms</p>
                     <p className="text-sm text-muted-foreground mt-1 line-clamp-2">{analysis.symptoms}</p>
-                    <p className="font-semibold text-primary mt-2">AI Summary</p>
-                    <p className="text-sm text-muted-foreground mt-1 line-clamp-2">{analysis.summary}</p>
+                    <p className="font-semibold text-primary mt-2">AI Analysis</p>
+                    <p className="text-sm text-muted-foreground mt-1 line-clamp-2">{analysis.analysis}</p>
                   </div>
                   <Badge variant="outline" className="flex-shrink-0">{formatDate(analysis.createdAt)}</Badge>
                 </div>
