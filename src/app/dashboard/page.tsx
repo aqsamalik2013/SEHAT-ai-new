@@ -1,0 +1,77 @@
+"use client";
+
+import { useAuth } from '@/hooks/use-auth';
+import { useEffect, useState } from 'react';
+import { doc, getDoc } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
+import UserProfile, { type UserProfileData } from '@/components/dashboard/UserProfile';
+import RecentAnalyses from '@/components/dashboard/RecentAnalyses';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Button } from '@/components/ui/button';
+import Link from 'next/link';
+import { Stethoscope } from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+
+export default function DashboardPage() {
+  const { user } = useAuth();
+  const [profile, setProfile] = useState<UserProfileData | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (user) {
+      const fetchProfile = async () => {
+        setLoading(true);
+        try {
+          const docRef = doc(db, 'users', user.uid);
+          const docSnap = await getDoc(docRef);
+          if (docSnap.exists()) {
+            setProfile(docSnap.data() as UserProfileData);
+          }
+        } catch (error) {
+          console.error("Error fetching profile:", error);
+        } finally {
+          setLoading(false);
+        }
+      };
+      fetchProfile();
+    }
+  }, [user]);
+
+  return (
+    <div className="container mx-auto max-w-7xl py-8 px-4">
+      {loading ? (
+        <Skeleton className="h-10 w-1/2 mb-8 rounded-lg" />
+      ) : (
+        <h1 className="text-3xl font-bold text-foreground mb-8">
+          Welcome Back, {profile?.fullName.split(' ')[0] || 'User'}!
+        </h1>
+      )}
+      
+      <div className="grid gap-8 lg:grid-cols-3">
+        <div className="lg:col-span-1 space-y-8">
+          {loading ? (
+             <Skeleton className="h-80 rounded-lg" />
+          ) : (
+            profile && <UserProfile profile={profile} />
+          )}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Stethoscope className="text-primary"/> New Analysis
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-muted-foreground mb-4">Feeling unwell? Get a new AI-powered symptom analysis.</p>
+              <Button asChild className="w-full">
+                <Link href="/symptoms">Check Symptoms</Link>
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
+        <div className="lg:col-span-2">
+          {user && <RecentAnalyses userId={user.uid} />}
+        </div>
+      </div>
+    </div>
+  );
+}
