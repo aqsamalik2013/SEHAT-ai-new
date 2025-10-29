@@ -44,6 +44,10 @@ export default function SignupForm() {
       email: "",
       password: "",
       confirmPassword: "",
+      age: '' as any,
+      gender: undefined,
+      weight: '' as any,
+      height: '' as any,
     },
   });
 
