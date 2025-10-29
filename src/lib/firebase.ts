@@ -3,14 +3,13 @@ import { getAuth } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
 
 // Your web app's Firebase configuration
-// It is recommended to use environment variables for this
 const firebaseConfig = {
-  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
-  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
-  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
-  storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
-  messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
-  appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
+  apiKey: "AIzaSyCVBqqAQ-a3DF9TVaErNzRDuK0-Nk0BoVc",
+  authDomain: "studio-4487645616-5a16e.firebaseapp.com",
+  projectId: "studio-4487645616-5a16e",
+  storageBucket: "studio-4487645616-5a16e.appspot.com",
+  messagingSenderId: "1028318418369",
+  appId: "1:1028318418369:web:9500a89de2ba532823a968",
 };
 
 // Initialize Firebase
