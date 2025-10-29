@@ -10,18 +10,16 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAuth } from "@/hooks/use-auth";
 import { db } from "@/lib/firebase";
-import { addDoc, collection, serverTimestamp } from "firebase/firestore";
+import { addDoc, collection, doc, getDoc, serverTimestamp } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Loader2, Sparkles } from "lucide-react";
-import { Input } from "../ui/input";
 import { analyzeSymptoms, type SymptomAnalysisOutput } from "@/ai/ai-symptom-analysis";
 import { Separator } from "../ui/separator";
+import { UserProfileData } from "../dashboard/UserProfile";
 
 const formSchema = z.object({
   symptoms: z.string().min(10, "Please describe your symptoms in at least 10 characters."),
-  allergies: z.string().optional(),
-  medicalHistory: z.string().optional(),
 });
 
 export default function SymptomForm() {
@@ -29,15 +27,27 @@ export default function SymptomForm() {
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
   const [analysisResult, setAnalysisResult] = useState<SymptomAnalysisOutput | null>(null);
+  const [profile, setProfile] = useState<UserProfileData | null>(null);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       symptoms: "",
-      allergies: "",
-      medicalHistory: "",
     },
   });
+
+  useEffect(() => {
+    if (user) {
+      const fetchProfile = async () => {
+        const docRef = doc(db, 'users', user.uid);
+        const docSnap = await getDoc(docRef);
+        if (docSnap.exists()) {
+          setProfile(docSnap.data() as UserProfileData);
+        }
+      };
+      fetchProfile();
+    }
+  }, [user]);
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     if (!user) {
@@ -50,14 +60,14 @@ export default function SymptomForm() {
     try {
       const aiResult = await analyzeSymptoms({
         symptoms: values.symptoms,
-        allergies: values.allergies || 'None',
-        medicalHistory: values.medicalHistory || 'None',
+        allergies: profile?.allergies || 'None provided',
+        medicalHistory: profile?.medicalHistory || 'None provided',
       });
 
       await addDoc(collection(db, `analyses/${user.uid}/entries`), {
         symptoms: values.symptoms,
-        allergies: values.allergies,
-        medicalHistory: values.medicalHistory,
+        allergies: profile?.allergies,
+        medicalHistory: profile?.medicalHistory,
         analysis: aiResult.analysis,
         recommendations: aiResult.recommendations,
         createdAt: serverTimestamp(),
@@ -82,7 +92,7 @@ export default function SymptomForm() {
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)}>
             <CardHeader>
-              <CardTitle>Enter Your Health Details</CardTitle>
+              <CardTitle>Enter Your Main Symptoms</CardTitle>
             </CardHeader>
             <CardContent className="space-y-6">
               <FormField
@@ -90,7 +100,7 @@ export default function SymptomForm() {
                 name="symptoms"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Main Symptoms</FormLabel>
+                    <FormLabel>Symptoms Description</FormLabel>
                     <FormControl>
                       <Textarea placeholder="e.g., persistent headache, cough, and fatigue for 3 days" rows={5} {...field} />
                     </FormControl>
@@ -99,30 +109,13 @@ export default function SymptomForm() {
                   </FormItem>
                 )}
               />
-              <FormField
-                control={form.control}
-                name="allergies"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Known Allergies (optional)</FormLabel>
-                    <FormControl>
-                      <Input placeholder="e.g., Penicillin, Peanuts" {...field} />
-                    </FormControl>
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="medicalHistory"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Past Medical History (optional)</FormLabel>
-                    <FormControl>
-                      <Input placeholder="e.g., Asthma, Hypertension" {...field} />
-                    </FormControl>
-                  </FormItem>
-                )}
-              />
+              <div className="space-y-2 rounded-lg border bg-muted/50 p-4">
+                <h4 className="font-medium text-sm text-muted-foreground">Information from your profile:</h4>
+                 <p className="text-sm"><strong>Allergies:</strong> {profile?.allergies || "None specified"}</p>
+                 <p className="text-sm"><strong>Medical History:</strong> {profile?.medicalHistory || "None specified"}</p>
+                 <p className="text-xs text-muted-foreground pt-2">This information will be sent to the AI for analysis. You can update it in your profile on the dashboard.</p>
+              </div>
+
             </CardContent>
             <CardFooter>
               <Button type="submit" disabled={isLoading} size="lg">

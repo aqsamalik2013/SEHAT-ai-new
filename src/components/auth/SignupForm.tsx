@@ -19,6 +19,7 @@ import { Loader2 } from "lucide-react";
 import Link from "next/link";
 import { errorEmitter } from "@/firebase/error-emitter";
 import { FirestorePermissionError } from "@/firebase/errors";
+import { Textarea } from "../ui/textarea";
 
 const formSchema = z.object({
   fullName: z.string().min(2, "Full name must be at least 2 characters."),
@@ -29,6 +30,8 @@ const formSchema = z.object({
   gender: z.enum(["Male", "Female", "Other"]),
   weight: z.coerce.number().positive("Please enter a valid weight in kg."),
   height: z.coerce.number().positive("Please enter a valid height in cm."),
+  allergies: z.string().optional(),
+  medicalHistory: z.string().optional(),
 }).refine((data) => data.password === data.confirmPassword, {
   message: "Passwords don't match",
   path: ["confirmPassword"],
@@ -47,10 +50,12 @@ export default function SignupForm() {
       email: "",
       password: "",
       confirmPassword: "",
-      age: 0,
+      age: undefined,
       gender: undefined,
-      weight: 0,
-      height: 0,
+      weight: undefined,
+      height: undefined,
+      allergies: "",
+      medicalHistory: "",
     },
   });
 
@@ -71,6 +76,8 @@ export default function SignupForm() {
         gender: values.gender,
         weight: values.weight,
         height: values.height,
+        allergies: values.allergies || "",
+        medicalHistory: values.medicalHistory || "",
       };
 
       const userDocRef = doc(db, "users", user.uid);
@@ -83,6 +90,8 @@ export default function SignupForm() {
             requestResourceData: userProfileData,
           });
           errorEmitter.emit('permission-error', permissionError);
+          // Re-throw to be caught by outer try-catch
+          throw permissionError;
         });
 
       toast({
@@ -96,7 +105,8 @@ export default function SignupForm() {
         // The permission error is already handled by the emitter,
         // but we need to stop the loading state.
         setIsLoading(false);
-        return; // Stop execution to prevent showing a generic error toast.
+        // The listener will throw, so we don't show a generic toast.
+        return; 
       }
       
       let errorMessage = "An unknown error occurred.";
@@ -110,9 +120,9 @@ export default function SignupForm() {
         description: errorMessage,
       });
     } finally {
-      // Don't set loading to false if a permission error was caught,
-      // as the error boundary will take over.
-      if (!(event?.constructor.name === 'FirestorePermissionError')) {
+      // This check might be redundant if the FirestorePermissionError is always thrown
+      // but it's a safe guard.
+      if (!(error instanceof FirestorePermissionError)) {
         setIsLoading(false);
       }
     }
@@ -184,6 +194,20 @@ export default function SignupForm() {
                 <FormItem>
                   <FormLabel>Height (cm)</FormLabel>
                   <FormControl><Input type="number" placeholder="175" {...field} /></FormControl>
+                  <FormMessage />
+                </FormItem>
+              )} />
+               <FormField control={form.control} name="allergies" render={({ field }) => (
+                <FormItem className="md:col-span-2">
+                  <FormLabel>Allergies (optional)</FormLabel>
+                  <FormControl><Textarea placeholder="e.g., Penicillin, Peanuts, Pollen" {...field} /></FormControl>
+                  <FormMessage />
+                </FormItem>
+              )} />
+               <FormField control={form.control} name="medicalHistory" render={({ field }) => (
+                <FormItem className="md:col-span-2">
+                  <FormLabel>Past Medical History (optional)</FormLabel>
+                  <FormControl><Textarea placeholder="e.g., Asthma, Hypertension, Diabetes" {...field} /></FormControl>
                   <FormMessage />
                 </FormItem>
               )} />

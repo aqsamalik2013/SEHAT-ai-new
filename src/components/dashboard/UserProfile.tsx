@@ -1,4 +1,5 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Separator } from "../ui/separator";
 
 export type UserProfileData = {
   fullName: string;
@@ -6,18 +7,25 @@ export type UserProfileData = {
   gender: string;
   weight: number;
   height: number;
+  allergies?: string;
+  medicalHistory?: string;
 };
 
 interface UserProfileProps {
   profile: UserProfileData;
 }
 
-const ProfileDetail = ({ label, value }: { label: string, value: string | number }) => (
-  <div className="flex justify-between items-center border-b pb-2 last:border-b-0">
-    <p className="text-sm text-muted-foreground">{label}</p>
-    <p className="font-semibold text-foreground">{value}</p>
-  </div>
-);
+const ProfileDetail = ({ label, value, isBlock = false }: { label: string, value?: string | number, isBlock?: boolean }) => {
+  if (!value) return null;
+
+  return (
+    <div className={`flex justify-between ${isBlock ? 'flex-col items-start' : 'items-center'} border-b pb-2 last:border-b-0`}>
+      <p className="text-sm text-muted-foreground">{label}</p>
+      <p className={`font-semibold text-foreground ${isBlock ? 'text-sm mt-1' : ''}`}>{value}</p>
+    </div>
+  );
+};
+
 
 export default function UserProfile({ profile }: UserProfileProps) {
   return (
@@ -31,6 +39,11 @@ export default function UserProfile({ profile }: UserProfileProps) {
         <ProfileDetail label="Gender" value={profile.gender} />
         <ProfileDetail label="Weight" value={`${profile.weight} kg`} />
         <ProfileDetail label="Height" value={`${profile.height} cm`} />
+        
+        {(profile.allergies || profile.medicalHistory) && <Separator className="my-4"/>}
+
+        <ProfileDetail label="Allergies" value={profile.allergies || "None specified"} isBlock={true}/>
+        <ProfileDetail label="Medical History" value={profile.medicalHistory || "None specified"} isBlock={true}/>
       </CardContent>
     </Card>
   );
