@@ -7,7 +7,7 @@ import { db } from "@/lib/firebase";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
-import { FileText } from "lucide-react";
+import { FileText, History } from "lucide-react";
 
 interface Analysis {
   id: string;
@@ -49,9 +49,12 @@ export default function RecentAnalyses({ userId }: { userId: string }) {
   }
 
   return (
-    <Card className="h-full">
+    <Card>
       <CardHeader>
-        <CardTitle>Recent Analyses</CardTitle>
+        <CardTitle className="flex items-center gap-2">
+            <History />
+            Recent Analyses
+        </CardTitle>
         <CardDescription>Here are your most recent symptom analyses.</CardDescription>
       </CardHeader>
       <CardContent>

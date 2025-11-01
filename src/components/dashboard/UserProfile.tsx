@@ -1,7 +1,7 @@
 
 "use client"
 
-import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardFooter, CardDescription } from "@/components/ui/card";
 import { Separator } from "../ui/separator";
 import { useAuth } from "@/hooks/use-auth";
 import { useForm } from "react-hook-form";
@@ -13,7 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from ".
 import { Textarea } from "../ui/textarea";
 import { Button } from "../ui/button";
 import { useState } from "react";
-import { Loader2 } from "lucide-react";
+import { Loader2, User } from "lucide-react";
 import { doc, setDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { useToast } from "@/hooks/use-toast";
@@ -169,9 +169,15 @@ export default function UserProfile({ profile, onProfileUpdate }: UserProfilePro
   }
 
   return (
-    <Card className="h-full">
+    <Card>
       <CardHeader className="flex flex-row items-center justify-between">
-        <CardTitle>Your Health Profile</CardTitle>
+        <div>
+            <CardTitle className="flex items-center gap-2">
+                <User />
+                Your Health Profile
+            </CardTitle>
+            <CardDescription>A summary of your personal and health information.</CardDescription>
+        </div>
         <Button variant="outline" onClick={() => setIsEditing(true)}>Edit Profile</Button>
       </CardHeader>
       <CardContent className="space-y-6">
