@@ -10,7 +10,7 @@ import RecentAnalyses from '@/components/dashboard/RecentAnalyses';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { Stethoscope, User, History } from 'lucide-react';
+import { Stethoscope, User, History, Scan } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
@@ -73,17 +73,30 @@ export default function DashboardPage() {
             </TabsContent>
           </Tabs>
         </div>
-        <div className="lg:col-span-1">
+        <div className="lg:col-span-1 space-y-6">
            <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Stethoscope className="text-primary"/> New Analysis
+                <Stethoscope className="text-primary"/> New Symptom Check
               </CardTitle>
             </CardHeader>
             <CardContent>
               <p className="text-muted-foreground mb-4">Feeling unwell? Get a new AI-powered symptom analysis.</p>
               <Button asChild className="w-full">
                 <Link href="/symptoms">Check Symptoms</Link>
+              </Button>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Scan className="text-primary"/> New Skin Analysis
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-muted-foreground mb-4">Have a rash or skin issue? Let the AI take a look.</p>
+              <Button asChild className="w-full">
+                <Link href="/skin-analysis">Analyze Skin</Link>
               </Button>
             </CardContent>
           </Card>
