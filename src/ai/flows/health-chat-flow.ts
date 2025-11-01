@@ -59,8 +59,14 @@ const healthChatFlow = ai.defineFlow(
   },
   async input => {
     const {query, history} = input;
+    
+    // Combine history with the new query
+    const messages: Message[] = (history || []).map(h => ({ role: h.role, content: h.content }));
+    messages.push({ role: 'user', content: query });
+    
     const {text} = await ai.generate({
-      prompt: query,
+      // The prompt is now the full message history
+      prompt: messages.map(m => m.content), 
       model: 'googleai/gemini-2.5-flash',
       history: history as Message[],
       system: healthChatPrompt,
