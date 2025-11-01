@@ -17,7 +17,7 @@ import { Separator } from "../ui/separator";
 import Image from "next/image";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { Input } from "../ui/input";
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "../ui/accordion";
+import { Badge } from "../ui/badge";
 
 const formSchema = z.object({
   prompt: z.string().min(10, "Please describe the condition in at least 10 characters."),
@@ -200,18 +200,19 @@ export default function SkinAnalysisForm() {
              </div>
              <Separator />
              <div>
-                <h3 className="font-semibold text-lg flex items-center gap-2 text-primary"><AlertTriangle /> Differential Diagnosis</h3>
+                <h3 className="font-semibold text-lg flex items-center gap-2 text-primary"><AlertTriangle /> Potential Conditions (Ranked by Likelihood)</h3>
                 <p className="text-sm text-muted-foreground mt-2 pl-7">Based on the visual analysis, here are some possibilities. These are not a diagnosis.</p>
-                 <Accordion type="single" collapsible className="w-full mt-4 pl-7">
+                 <div className="space-y-4 mt-4 pl-7">
                     {analysisResult.differentialDiagnosis.map((item, index) => (
-                       <AccordionItem value={`item-${index}`} key={index}>
-                         <AccordionTrigger className="font-medium text-left">{item.condition}</AccordionTrigger>
-                         <AccordionContent className="whitespace-pre-wrap">
-                           <strong>Reasoning:</strong> {item.reasoning}
-                         </AccordionContent>
-                       </AccordionItem>
+                       <div key={index} className="border-l-4 rounded p-4" style={{ borderColor: index === 0 ? 'hsl(var(--primary))' : 'hsl(var(--border))' }}>
+                         <div className="flex justify-between items-center">
+                           <h4 className="font-semibold">{item.condition}</h4>
+                           {index === 0 && <Badge>Most Likely</Badge>}
+                         </div>
+                         <p className="text-sm text-muted-foreground mt-2"><strong>Reasoning:</strong> {item.reasoning}</p>
+                       </div>
                     ))}
-                </Accordion>
+                </div>
              </div>
              <Separator />
              <div>
