@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { HeartPulse, LogOut, User as UserIcon } from 'lucide-react';
 import { useAuth } from '@/hooks/use-auth';
 import { signOut } from 'firebase/auth';
-import { auth } from '@/lib/firebase';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import {
@@ -18,12 +17,15 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ThemeToggle } from '../theme/ThemeToggle';
+import { useFirebaseAuth } from '@/firebase/provider';
 
 export default function Header() {
   const { user, loading } = useAuth();
+  const auth = useFirebaseAuth();
   const router = useRouter();
 
   const handleLogout = async () => {
+    if (!auth) return;
     await signOut(auth);
     router.push('/login');
   };

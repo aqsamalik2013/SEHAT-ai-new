@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useForm, useFormContext } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { Button } from "@/components/ui/button";
@@ -11,7 +11,6 @@ import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { createUserWithEmailAndPassword, updateProfile } from "firebase/auth";
 import { doc, setDoc } from "firebase/firestore";
-import { auth, db } from "@/lib/firebase";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -21,6 +20,7 @@ import { errorEmitter } from "@/firebase/error-emitter";
 import { FirestorePermissionError } from "@/firebase/errors";
 import { Textarea } from "../ui/textarea";
 import { Progress } from "../ui/progress";
+import { useFirebaseAuth, useFirestore } from "@/firebase/provider";
 
 const formSchema = z.object({
   fullName: z.string().min(2, "Full name must be at least 2 characters."),
@@ -44,6 +44,8 @@ const Step2Fields: (keyof z.infer<typeof formSchema>)[] = ["age", "gender", "wei
 
 
 export default function SignupForm() {
+  const auth = useFirebaseAuth();
+  const firestore = useFirestore();
   const { toast } = useToast();
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
@@ -73,7 +75,17 @@ export default function SignupForm() {
   };
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
+    if (!auth || !firestore) {
+        toast({
+            variant: "destructive",
+            title: "Sign Up Failed",
+            description: "Firebase is not initialized. Please try again later.",
+        });
+        return;
+    }
+
     setIsLoading(true);
+    let error = null;
     try {
       const userCredential = await createUserWithEmailAndPassword(auth, values.email, values.password);
       const user = userCredential.user;
@@ -93,7 +105,7 @@ export default function SignupForm() {
         medicalHistory: values.medicalHistory || "",
       };
 
-      const userDocRef = doc(db, "users", user.uid);
+      const userDocRef = doc(firestore, "users", user.uid);
 
       await setDoc(userDocRef, userProfileData)
         .catch((serverError) => {
@@ -113,7 +125,8 @@ export default function SignupForm() {
       });
       router.push("/dashboard");
 
-    } catch (error: any) {
+    } catch (e: any) {
+      error = e;
       if (error instanceof FirestorePermissionError) {
         setIsLoading(false);
         return; 

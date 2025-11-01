@@ -3,7 +3,7 @@
 
 import { Card, CardContent, CardHeader, CardTitle, CardFooter, CardDescription } from "@/components/ui/card";
 import { Separator } from "../ui/separator";
-import { useAuth } from "@/hooks/use-auth";
+import { useAuth as useAppAuth } from "@/hooks/use-auth";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -15,8 +15,8 @@ import { Button } from "../ui/button";
 import { useEffect, useState } from "react";
 import { Loader2, User } from "lucide-react";
 import { doc, setDoc } from "firebase/firestore";
-import { db } from "@/lib/firebase";
 import { useToast } from "@/hooks/use-toast";
+import { useFirestore } from "@/firebase/provider";
 
 export type UserProfileData = {
   fullName: string;
@@ -56,7 +56,8 @@ const ProfileDetail = ({ label, value }: { label: string; value?: string | numbe
 };
 
 export default function UserProfile({ profile, onProfileUpdate }: UserProfileProps) {
-  const { user } = useAuth();
+  const { user } = useAppAuth();
+  const firestore = useFirestore();
   const { toast } = useToast();
   // Start in editing mode if the profile is incomplete (e.g., no fullName)
   const [isEditing, setIsEditing] = useState(!profile.fullName);
@@ -91,14 +92,14 @@ export default function UserProfile({ profile, onProfileUpdate }: UserProfilePro
   }, [profile, form]);
 
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
-    if (!user) return;
+    if (!user || !firestore) return;
     setIsLoading(true);
     try {
-      const userDocRef = doc(db, 'users', user.uid);
+      const userDocRef = doc(firestore, 'users', user.uid);
       const fullProfileData = { ...values, email: user.email };
       await setDoc(userDocRef, fullProfileData, { merge: true });
       onProfileUpdate(values);
-      setIsEditing(false);
+setIsEditing(false);
       toast({ title: "Profile Updated", description: "Your health profile has been successfully saved." });
     } catch (error) {
       console.error("Error updating profile:", error);

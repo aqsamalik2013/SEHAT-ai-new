@@ -4,22 +4,23 @@
 import { useAuth } from '@/hooks/use-auth';
 import { useEffect, useState, useCallback } from 'react';
 import { doc, getDoc } from 'firebase/firestore';
-import { db } from '@/lib/firebase';
 import UserProfile, { type UserProfileData } from '@/components/dashboard/UserProfile';
 import { Skeleton } from '@/components/ui/skeleton';
 import HealthStats from '@/components/dashboard/HealthStats';
 import HealthTip from '@/components/dashboard/HealthTip';
+import { useFirestore } from '@/firebase/provider';
 
 export default function ProfilePage() {
   const { user } = useAuth();
+  const firestore = useFirestore();
   const [profile, setProfile] = useState<UserProfileData | null>(null);
   const [loading, setLoading] = useState(true);
 
   const fetchProfile = useCallback(async () => {
-    if (user) {
+    if (user && firestore) {
       setLoading(true);
       try {
-        const docRef = doc(db, 'users', user.uid);
+        const docRef = doc(firestore, 'users', user.uid);
         const docSnap = await getDoc(docRef);
         if (docSnap.exists()) {
           setProfile(docSnap.data() as UserProfileData);
@@ -32,7 +33,7 @@ export default function ProfilePage() {
         setLoading(false);
       }
     }
-  }, [user]);
+  }, [user, firestore]);
 
   useEffect(() => {
     fetchProfile();

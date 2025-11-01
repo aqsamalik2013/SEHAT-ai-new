@@ -14,7 +14,6 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { signOut } from "firebase/auth";
-import { auth } from "@/lib/firebase";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -22,11 +21,10 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { ThemeToggle } from "../theme/ThemeToggle";
+import { useFirebaseAuth } from '@/firebase/provider';
 
 const navItems = [
   { href: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
@@ -44,7 +42,7 @@ const NavLink = ({
 }: {
   href: string;
   icon: React.ElementType;
-  label: string;
+  label:string;
 }) => {
   const pathname = usePathname();
   const isActive = pathname === href;
@@ -65,9 +63,11 @@ const NavLink = ({
 
 export default function Sidebar() {
   const { user } = useAuth();
+  const auth = useFirebaseAuth();
   const router = useRouter();
 
   const handleLogout = async () => {
+    if (!auth) return;
     await signOut(auth);
     router.push("/login");
   };
