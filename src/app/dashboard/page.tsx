@@ -23,7 +23,9 @@ export default function DashboardPage() {
         if (docSnap.exists()) {
           setProfile(docSnap.data() as UserProfileData);
         } else {
-            console.log("No such document!");
+            console.log("No such document! User may need to create a profile.");
+            // Set a default or empty state if you want to prompt creation
+            setProfile(null);
         }
       } catch (error) {
         console.error("Error fetching profile:", error);
@@ -61,12 +63,8 @@ export default function DashboardPage() {
         <div className="lg:col-span-2 space-y-8">
           {loading ? (
             <Skeleton className="h-[400px] rounded-lg" />
-          ) : profile ? (
-             <UserProfile profile={profile} onProfileUpdate={handleProfileUpdate} />
           ) : (
-            <div className="h-[400px] flex items-center justify-center rounded-lg border border-dashed">
-                <p className="text-muted-foreground">User profile not found. Please sign up again.</p>
-            </div>
+             <UserProfile profile={profile || {} as UserProfileData} onProfileUpdate={handleProfileUpdate} />
           )}
         </div>
         <div className="space-y-8">
@@ -82,8 +80,9 @@ export default function DashboardPage() {
                 </>
             ) : (
                  <>
-                    <Skeleton className="h-[300px] rounded-lg" />
-                    <Skeleton className="h-[200px] rounded-lg" />
+                    <div className="rounded-lg border bg-card text-card-foreground shadow-sm p-6">
+                        <p className="text-muted-foreground text-center">Complete your profile to see your health stats and get personalized tips.</p>
+                    </div>
                 </>
             )}
         </div>

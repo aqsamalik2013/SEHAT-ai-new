@@ -12,7 +12,7 @@ import { Input } from "../ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
 import { Textarea } from "../ui/textarea";
 import { Button } from "../ui/button";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Loader2, User } from "lucide-react";
 import { doc, setDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
@@ -58,24 +58,45 @@ const ProfileDetail = ({ label, value }: { label: string; value?: string | numbe
 export default function UserProfile({ profile, onProfileUpdate }: UserProfileProps) {
   const { user } = useAuth();
   const { toast } = useToast();
-  const [isEditing, setIsEditing] = useState(false);
+  // Start in editing mode if the profile is incomplete (e.g., no fullName)
+  const [isEditing, setIsEditing] = useState(!profile.fullName);
   const [isLoading, setIsLoading] = useState(false);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      ...profile,
+      fullName: profile.fullName || "",
+      age: profile.age || undefined,
+      gender: profile.gender || undefined,
+      weight: profile.weight || undefined,
+      height: profile.height || undefined,
       allergies: profile.allergies || "",
       medicalHistory: profile.medicalHistory || "",
     },
   });
+  
+  useEffect(() => {
+    // If the profile prop updates (e.g., after initial load), reset the form
+    // and determine if we should be in editing mode.
+    form.reset({
+      fullName: profile.fullName || "",
+      age: profile.age || undefined,
+      gender: profile.gender || undefined,
+      weight: profile.weight || undefined,
+      height: profile.height || undefined,
+      allergies: profile.allergies || "",
+      medicalHistory: profile.medicalHistory || "",
+    });
+    setIsEditing(!profile.fullName);
+  }, [profile, form]);
 
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
     if (!user) return;
     setIsLoading(true);
     try {
       const userDocRef = doc(db, 'users', user.uid);
-      await setDoc(userDocRef, values, { merge: true });
+      const fullProfileData = { ...values, email: user.email };
+      await setDoc(userDocRef, fullProfileData, { merge: true });
       onProfileUpdate(values);
       setIsEditing(false);
       toast({ title: "Profile Updated", description: "Your health profile has been successfully saved." });
@@ -94,6 +115,7 @@ export default function UserProfile({ profile, onProfileUpdate }: UserProfilePro
           <form onSubmit={form.handleSubmit(onSubmit)}>
             <CardHeader>
               <CardTitle>Edit Your Health Profile</CardTitle>
+              {!profile.fullName && <CardDescription>Please complete your profile to continue.</CardDescription>}
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -156,7 +178,7 @@ export default function UserProfile({ profile, onProfileUpdate }: UserProfilePro
                 )} />
             </CardContent>
             <CardFooter className="justify-end gap-2">
-              <Button type="button" variant="ghost" onClick={() => setIsEditing(false)}>Cancel</Button>
+              {!!profile.fullName && <Button type="button" variant="ghost" onClick={() => setIsEditing(false)}>Cancel</Button>}
               <Button type="submit" disabled={isLoading}>
                 {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 Save Changes
