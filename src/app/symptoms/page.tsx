@@ -10,7 +10,7 @@ export default function SymptomsPage() {
           Symptom Checker
         </h1>
         <p className="mt-3 text-lg text-muted-foreground">
-          Describe your symptoms, and our AI will provide a preliminary analysis. This is not a medical diagnosis.
+          Select the area of your body that's bothering you and describe your symptoms. Our AI will provide a preliminary analysis.
         </p>
       </div>
       <SymptomForm />
