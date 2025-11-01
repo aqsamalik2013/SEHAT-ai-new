@@ -9,11 +9,6 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 const features = [
   {
-    icon: <UserPlus className="h-10 w-10 text-primary" />,
-    title: "Create Your Health Profile",
-    description: "Securely store your medical history, allergies, and health metrics in one place. Your comprehensive profile helps our AI provide more personalized insights.",
-  },
-  {
     icon: <ClipboardPenLine className="h-10 w-10 text-primary" />,
     title: "Describe Your Symptoms",
     description: "Use our intuitive interface to detail your symptoms. The more information you provide, the more accurate the AI-powered analysis will be.",
@@ -69,10 +64,10 @@ export default function Home() {
           <div className="text-center max-w-3xl mx-auto">
             <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">How It Works</h2>
             <p className="mt-4 text-lg text-muted-foreground">
-              Get personalized health insights in three simple steps.
+              Get personalized health insights in a few simple steps.
             </p>
           </div>
-          <div className="mt-16 grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div className="mt-16 grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
             {features.map((feature, index) => (
               <Card key={index} className="text-center p-8 border-t-4 border-t-primary shadow-lg hover:shadow-primary/20 transition-shadow duration-300">
                 <div className="flex justify-center items-center h-16 w-16 rounded-full bg-primary/10 mx-auto">
