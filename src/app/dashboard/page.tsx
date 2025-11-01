@@ -10,7 +10,7 @@ import RecentAnalyses from '@/components/dashboard/RecentAnalyses';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { Stethoscope, User, History, Scan } from 'lucide-react';
+import { Stethoscope, User, History, Scan, FileScan } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
@@ -94,9 +94,22 @@ export default function DashboardPage() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-muted-foreground mb-4">Have a rash or skin issue? Let the AI take a look.</p>
+              <p className="text-muted-foreground mb-4">Have a rash or skin issue? Let our AI take a look.</p>
               <Button asChild className="w-full">
                 <Link href="/skin-analysis">Analyze Skin</Link>
+              </Button>
+            </CardContent>
+          </Card>
+           <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <FileScan className="text-primary"/> New Report Analysis
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-muted-foreground mb-4">Upload a medical report (X-ray, blood test, etc.) for an AI summary.</p>
+              <Button asChild className="w-full">
+                <Link href="/report-analysis">Analyze Report</Link>
               </Button>
             </CardContent>
           </Card>
