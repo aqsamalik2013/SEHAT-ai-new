@@ -10,7 +10,7 @@ import RecentAnalyses from '@/components/dashboard/RecentAnalyses';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { Stethoscope, User, History, Scan, FileScan } from 'lucide-react';
+import { Stethoscope, User, History, Scan, FileScan, MessageSquarePlus } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
@@ -111,6 +111,19 @@ export default function DashboardPage() {
               <Button asChild className="w-full">
                 <Link href="/report-analysis">Analyze Report</Link>
               </Button>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                    <MessageSquarePlus className="text-primary"/> AI Health Chat
+                </CardTitle>
+            </CardHeader>
+            <CardContent>
+                <p className="text-muted-foreground mb-4">Ask our AI general health questions for quick, informative answers.</p>
+                <Button asChild className="w-full">
+                    <Link href="/health-chat">Start Chatting</Link>
+                </Button>
             </CardContent>
           </Card>
         </div>
