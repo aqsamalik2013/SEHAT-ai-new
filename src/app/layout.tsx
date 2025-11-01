@@ -35,10 +35,7 @@ export default function RootLayout({
           disableTransitionOnChange
         >
           <AuthProvider>
-            <div className="flex min-h-screen flex-col">
-              <Header />
-              <main className="flex-1">{children}</main>
-            </div>
+            {children}
             <Toaster />
             <FirebaseErrorListener />
           </AuthProvider>

@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { createContext, useContext, useEffect, useState } from 'react';
@@ -5,6 +6,7 @@ import { onAuthStateChanged, User } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 import { usePathname, useRouter } from 'next/navigation';
 import { Loader2 } from 'lucide-react';
+import Header from '@/components/common/Header';
 
 interface AuthContextType {
   user: User | null;
@@ -13,8 +15,8 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType>({ user: null, loading: true });
 
-const PROTECTED_ROUTES = ['/dashboard', '/symptoms'];
-const AUTH_ROUTES = ['/login', '/signup'];
+const PROTECTED_ROUTES = ['/dashboard'];
+const PUBLIC_ROUTES = ['/login', '/signup', '/'];
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
@@ -34,22 +36,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (loading) return;
 
     const isProtectedRoute = PROTECTED_ROUTES.some(route => pathname.startsWith(route));
-    const isAuthRoute = AUTH_ROUTES.includes(pathname);
+    const isPublicRoute = PUBLIC_ROUTES.includes(pathname);
 
     if (!user && isProtectedRoute) {
       router.push('/login');
     }
 
-    if (user && isAuthRoute) {
+    if (user && (pathname === '/login' || pathname === '/signup')) {
       router.push('/dashboard');
     }
   }, [user, loading, pathname, router]);
-  
+
   const isProtectedRoute = PROTECTED_ROUTES.some(route => pathname.startsWith(route));
   
-  // While the context is loading, or if we are on a protected route and there's no user, show a loader.
-  // This prevents a flash of un-authenticated content.
-  if (loading || (isProtectedRoute && !user)) {
+  if (loading) {
     return (
       <div className="flex h-screen w-full items-center justify-center bg-background">
         <Loader2 className="h-10 w-10 animate-spin text-primary" />
@@ -57,9 +57,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     );
   }
 
+  // If it's a protected route, it will be wrapped by the DashboardLayout which has the sidebar
+  if (isProtectedRoute) {
+     return (
+      <AuthContext.Provider value={{ user, loading }}>
+        {children}
+      </AuthContext.Provider>
+    );
+  }
+  
+  // For public routes, we show the main header and content
   return (
     <AuthContext.Provider value={{ user, loading }}>
-      {children}
+      <div className="flex min-h-screen flex-col">
+        <Header />
+        <main className="flex-1">{children}</main>
+      </div>
     </AuthContext.Provider>
   );
 }

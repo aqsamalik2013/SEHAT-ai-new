@@ -8,10 +8,6 @@ import { db } from '@/lib/firebase';
 import UserProfile, { type UserProfileData } from '@/components/dashboard/UserProfile';
 import RecentAnalyses from '@/components/dashboard/RecentAnalyses';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Button } from '@/components/ui/button';
-import Link from 'next/link';
-import { Stethoscope, Scan, FileScan, MessageSquarePlus } from 'lucide-react';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 
 export default function DashboardPage() {
   const { user } = useAuth();
@@ -54,7 +50,7 @@ export default function DashboardPage() {
       )}
 
       <div className="grid gap-8 lg:grid-cols-3">
-        <div className="lg:col-span-2 space-y-8">
+        <div className="lg:col-span-3 space-y-8">
             {loading ? (
               <>
                 <Skeleton className="h-[400px] rounded-lg" />
@@ -66,60 +62,6 @@ export default function DashboardPage() {
                 {user && <RecentAnalyses userId={user.uid} />}
               </>
             )}
-        </div>
-        <div className="lg:col-span-1 space-y-6">
-           <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Stethoscope className="text-primary"/> New Symptom Check
-              </CardTitle>
-              <CardDescription>Feeling unwell? Get an AI-powered symptom analysis.</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <Button asChild className="w-full">
-                <Link href="/symptoms">Check Symptoms</Link>
-              </Button>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Scan className="text-primary"/> New Skin Analysis
-              </CardTitle>
-              <CardDescription>Have a rash or skin issue? Let our AI take a look.</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <Button asChild className="w-full">
-                <Link href="/skin-analysis">Analyze Skin</Link>
-              </Button>
-            </CardContent>
-          </Card>
-           <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <FileScan className="text-primary"/> New Report Analysis
-              </CardTitle>
-              <CardDescription>Upload a medical report for an AI summary.</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <Button asChild className="w-full">
-                <Link href="/report-analysis">Analyze Report</Link>
-              </Button>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                    <MessageSquarePlus className="text-primary"/> AI Health Chat
-                </CardTitle>
-                <CardDescription>Ask our AI general health questions for quick answers.</CardDescription>
-            </CardHeader>
-            <CardContent>
-                <Button asChild className="w-full">
-                    <Link href="/health-chat">Start Chatting</Link>
-                </Button>
-            </CardContent>
-          </Card>
         </div>
       </div>
     </div>

@@ -1,3 +1,4 @@
+
 import SymptomForm from "@/components/symptoms/SymptomForm";
 import { HeartPulse } from "lucide-react";
 
