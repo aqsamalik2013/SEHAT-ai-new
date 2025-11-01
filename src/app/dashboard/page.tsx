@@ -6,8 +6,9 @@ import { useEffect, useState, useCallback } from 'react';
 import { doc, getDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import UserProfile, { type UserProfileData } from '@/components/dashboard/UserProfile';
-import RecentAnalyses from '@/components/dashboard/RecentAnalyses';
 import { Skeleton } from '@/components/ui/skeleton';
+import HealthStats from '@/components/dashboard/HealthStats';
+import HealthTip from '@/components/dashboard/HealthTip';
 
 export default function DashboardPage() {
   const { user } = useAuth();
@@ -22,6 +23,8 @@ export default function DashboardPage() {
         const docSnap = await getDoc(docRef);
         if (docSnap.exists()) {
           setProfile(docSnap.data() as UserProfileData);
+        } else {
+            console.log("No such document!");
         }
       } catch (error) {
         console.error("Error fetching profile:", error);
@@ -49,18 +52,25 @@ export default function DashboardPage() {
         </h1>
       )}
 
-      <div className="grid gap-8 lg:grid-cols-3">
-        <div className="lg:col-span-3 space-y-8">
-            {loading ? (
-              <>
-                <Skeleton className="h-[400px] rounded-lg" />
-                <Skeleton className="h-[400px] rounded-lg" />
-              </>
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div className="lg:col-span-2 space-y-8">
+          {loading || !profile ? (
+            <Skeleton className="h-[400px] rounded-lg" />
+          ) : (
+             <UserProfile profile={profile} onProfileUpdate={handleProfileUpdate} />
+          )}
+        </div>
+        <div className="space-y-8">
+            {loading || !profile ? (
+                <>
+                    <Skeleton className="h-[200px] rounded-lg" />
+                    <Skeleton className="h-[200px] rounded-lg" />
+                </>
             ) : (
-              <>
-                {profile && <UserProfile profile={profile} onProfileUpdate={handleProfileUpdate} />}
-                {user && <RecentAnalyses userId={user.uid} />}
-              </>
+                <>
+                    <HealthStats profile={profile} />
+                    <HealthTip profile={profile} />
+                </>
             )}
         </div>
       </div>
