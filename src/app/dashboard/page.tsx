@@ -5,10 +5,13 @@ import { useAuth } from '@/hooks/use-auth';
 import { useEffect, useState, useCallback } from 'react';
 import { doc, getDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
-import UserProfile, { type UserProfileData } from '@/components/dashboard/UserProfile';
+import { type UserProfileData } from '@/components/dashboard/UserProfile';
 import { Skeleton } from '@/components/ui/skeleton';
 import HealthStats from '@/components/dashboard/HealthStats';
 import HealthTip from '@/components/dashboard/HealthTip';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import Link from 'next/link';
 
 export default function DashboardPage() {
   const { user } = useAuth();
@@ -23,8 +26,7 @@ export default function DashboardPage() {
         if (docSnap.exists()) {
           setProfile(docSnap.data() as UserProfileData);
         } else {
-            // Profile doesn't exist, set to an empty-like state
-            // but not null, to trigger the edit view in UserProfile
+            // Profile doesn't exist, set to an empty state
             setProfile({} as UserProfileData); 
         }
       } catch (error) {
@@ -40,10 +42,6 @@ export default function DashboardPage() {
   useEffect(() => {
     fetchProfile();
   }, [fetchProfile]);
-  
-  const handleProfileUpdate = (newProfile: UserProfileData) => {
-    setProfile(newProfile);
-  };
 
   const isProfileComplete = profile && profile.fullName && profile.age;
 
@@ -57,37 +55,44 @@ export default function DashboardPage() {
         </h1>
       ) : (
          <h1 className="text-3xl font-bold text-foreground mb-8">
-          Welcome! Please complete your profile.
+          Welcome to Sehat AI
         </h1>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <div className="lg:col-span-2 space-y-8">
-          {loading ? (
-            <Skeleton className="h-[400px] rounded-lg" />
-          ) : (
-             <UserProfile profile={profile || {} as UserProfileData} onProfileUpdate={handleProfileUpdate} />
-          )}
-        </div>
-        <div className="space-y-8">
-            {loading ? (
-                <>
-                    <Skeleton className="h-[300px] rounded-lg" />
-                    <Skeleton className="h-[200px] rounded-lg" />
-                </>
-            ) : isProfileComplete ? (
-                <>
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        {loading ? (
+            <>
+                <Skeleton className="h-[350px] rounded-lg md:col-span-1" />
+                <Skeleton className="h-[200px] rounded-lg md:col-span-1" />
+            </>
+        ) : isProfileComplete ? (
+            <>
+                <div className="md:col-span-1">
                     <HealthStats profile={profile} />
+                </div>
+                <div className="md:col-span-1">
                     <HealthTip profile={profile} />
-                </>
-            ) : (
-                 <>
-                    <div className="rounded-lg border bg-card text-card-foreground shadow-sm p-6">
-                        <p className="text-muted-foreground text-center">Complete your profile to see your health stats and get personalized tips.</p>
-                    </div>
-                </>
-            )}
-        </div>
+                </div>
+            </>
+        ) : (
+            <div className="md:col-span-3">
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Complete Your Profile</CardTitle>
+                        <CardDescription>
+                            To get personalized health stats and AI-powered tips, please complete your health profile.
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <Button asChild>
+                            <Link href="/dashboard/profile">
+                                Go to Profile
+                            </Link>
+                        </Button>
+                    </CardContent>
+                </Card>
+            </div>
+        )}
       </div>
     </div>
   );
