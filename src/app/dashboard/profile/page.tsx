@@ -7,6 +7,8 @@ import { doc, getDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import UserProfile, { type UserProfileData } from '@/components/dashboard/UserProfile';
 import { Skeleton } from '@/components/ui/skeleton';
+import HealthStats from '@/components/dashboard/HealthStats';
+import HealthTip from '@/components/dashboard/HealthTip';
 
 export default function ProfilePage() {
   const { user } = useAuth();
@@ -39,12 +41,22 @@ export default function ProfilePage() {
   const handleProfileUpdate = (newProfile: UserProfileData) => {
     setProfile(newProfile);
   };
+
+  const isProfileComplete = profile && profile.fullName && profile.age;
   
   if (loading) {
     return (
         <div className="space-y-4">
             <Skeleton className="h-10 w-1/4" />
-            <Skeleton className="h-[500px] w-full" />
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div className="lg:col-span-2">
+                    <Skeleton className="h-[600px] w-full" />
+                </div>
+                <div className="space-y-8">
+                    <Skeleton className="h-[350px] w-full" />
+                    <Skeleton className="h-[200px] w-full" />
+                </div>
+            </div>
         </div>
     )
   }
@@ -54,7 +66,23 @@ export default function ProfilePage() {
        <h1 className="text-3xl font-bold text-foreground mb-8">
           Manage Your Profile
         </h1>
-      <UserProfile profile={profile || {} as UserProfileData} onProfileUpdate={handleProfileUpdate} />
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          <div className="lg:col-span-2">
+            <UserProfile profile={profile || {} as UserProfileData} onProfileUpdate={handleProfileUpdate} />
+          </div>
+          <div className="space-y-8">
+            {isProfileComplete ? (
+              <>
+                <HealthStats profile={profile} />
+                <HealthTip profile={profile} />
+              </>
+            ) : (
+              <div className="text-center text-muted-foreground p-8 border rounded-lg bg-muted/50 h-full flex flex-col justify-center">
+                <p>Complete your profile to view your personalized health stats and AI-powered tips.</p>
+              </div>
+            )}
+          </div>
+        </div>
     </div>
   );
 }
