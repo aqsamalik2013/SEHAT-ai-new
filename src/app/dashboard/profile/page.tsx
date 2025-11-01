@@ -71,7 +71,7 @@ export default function ProfilePage() {
             <UserProfile profile={profile || {} as UserProfileData} onProfileUpdate={handleProfileUpdate} />
           </div>
           <div className="space-y-8">
-            {isProfileComplete ? (
+            {isProfileComplete && profile ? (
               <>
                 <HealthStats profile={profile} />
                 <HealthTip profile={profile} />
