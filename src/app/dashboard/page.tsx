@@ -46,9 +46,13 @@ export default function DashboardPage() {
     <div className="container mx-auto max-w-7xl py-8 px-4">
       {loading ? (
         <Skeleton className="h-10 w-1/2 mb-8 rounded-lg" />
-      ) : (
+      ) : profile ? (
         <h1 className="text-3xl font-bold text-foreground mb-8">
-          Welcome Back, {profile?.fullName.split(' ')[0] || 'User'}!
+          Welcome Back, {profile.fullName.split(' ')[0]}!
+        </h1>
+      ) : (
+         <h1 className="text-3xl font-bold text-foreground mb-8">
+          Welcome Back!
         </h1>
       )}
 
