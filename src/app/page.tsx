@@ -25,28 +25,6 @@ const features = [
   },
 ];
 
-const testimonials = [
-  {
-    id: 'avatar-1',
-    name: "Sarah L.",
-    role: "Working Mom",
-    quote: "Sehat AI gave me peace of mind when my son had a late-night fever. The analysis was clear and helped me decide on the next steps. It's an indispensable tool for any parent.",
-  },
-  {
-    id: 'avatar-2',
-    name: "David T.",
-    role: "Fitness Enthusiast",
-    quote: "I use Sehat AI to track minor symptoms and understand my body better. It's amazing how it correlates my symptoms with my health data to provide useful insights.",
-  },
-  {
-    id: 'avatar-3',
-    name: "Emily R.",
-    role: "Remote Worker",
-    quote: "As someone who's always busy, getting a quick, reliable health analysis without leaving my home is a game-changer. It's intuitive, fast, and surprisingly accurate.",
-  },
-];
-
-
 export default function Home() {
   const heroImage = PlaceHolderImages.find(img => img.id === 'hero-medical-illustration');
 
@@ -104,42 +82,6 @@ export default function Home() {
                 <p className="mt-2 text-muted-foreground">{feature.description}</p>
               </Card>
             ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Testimonials Section */}
-      <section className="bg-muted py-20 md:py-24">
-        <div className="container mx-auto">
-          <div className="text-center max-w-3xl mx-auto">
-            <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">Trusted by Users</h2>
-            <p className="mt-4 text-lg text-muted-foreground">
-              See what people are saying about their experience with Sehat AI.
-            </p>
-          </div>
-          <div className="mt-16 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {testimonials.map((testimonial) => {
-              const avatar = PlaceHolderImages.find(img => img.id === testimonial.id);
-              return (
-              <Card key={testimonial.name} className="flex flex-col justify-between">
-                <CardContent className="pt-6">
-                  <Quote className="h-8 w-8 text-primary/30 mb-4" />
-                  <p className="italic text-muted-foreground">"{testimonial.quote}"</p>
-                </CardContent>
-                <div className="p-6 pt-0 flex items-center gap-4">
-                  {avatar && (
-                    <Avatar>
-                      <AvatarImage src={avatar.imageUrl} alt={testimonial.name} data-ai-hint={avatar.imageHint} />
-                      <AvatarFallback>{testimonial.name.charAt(0)}</AvatarFallback>
-                    </Avatar>
-                  )}
-                  <div>
-                    <p className="font-semibold">{testimonial.name}</p>
-                    <p className="text-sm text-muted-foreground">{testimonial.role}</p>
-                  </div>
-                </div>
-              </Card>
-            )})}
           </div>
         </div>
       </section>
