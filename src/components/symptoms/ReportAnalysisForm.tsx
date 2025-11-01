@@ -194,7 +194,7 @@ export default function ReportAnalysisForm() {
           <CardContent className="space-y-6">
              <div>
                 <h3 className="font-semibold text-lg flex items-center gap-2 text-primary"><BookOpen /> Summary</h3>
-                <p className="text-sm text-muted-foreground mt-1 pl-8">Report Type: <Badge variant="secondary">{analysisResult.reportType}</Badge></p>
+                <div className="text-sm text-muted-foreground mt-1 pl-8">Report Type: <Badge variant="secondary">{analysisResult.reportType}</Badge></div>
                 <p className="text-foreground leading-relaxed mt-2 pl-8 whitespace-pre-wrap">{analysisResult.overallSummary}</p>
              </div>
              <Separator />
