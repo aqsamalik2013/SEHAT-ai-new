@@ -23,9 +23,9 @@ export default function DashboardPage() {
         if (docSnap.exists()) {
           setProfile(docSnap.data() as UserProfileData);
         } else {
-            console.log("No such document! User may need to create a profile.");
-            // Set a default or empty state if you want to prompt creation
-            setProfile(null);
+            // Profile doesn't exist, set to an empty-like state
+            // but not null, to trigger the edit view in UserProfile
+            setProfile({} as UserProfileData); 
         }
       } catch (error) {
         console.error("Error fetching profile:", error);
@@ -45,11 +45,13 @@ export default function DashboardPage() {
     setProfile(newProfile);
   };
 
+  const isProfileComplete = profile && profile.fullName && profile.age;
+
   return (
     <div className="container mx-auto max-w-7xl py-8 px-4">
       {loading ? (
         <Skeleton className="h-10 w-1/2 mb-8 rounded-lg" />
-      ) : profile ? (
+      ) : isProfileComplete ? (
         <h1 className="text-3xl font-bold text-foreground mb-8">
           Welcome Back, {profile.fullName.split(' ')[0]}!
         </h1>
@@ -73,7 +75,7 @@ export default function DashboardPage() {
                     <Skeleton className="h-[300px] rounded-lg" />
                     <Skeleton className="h-[200px] rounded-lg" />
                 </>
-            ) : profile ? (
+            ) : isProfileComplete ? (
                 <>
                     <HealthStats profile={profile} />
                     <HealthTip profile={profile} />

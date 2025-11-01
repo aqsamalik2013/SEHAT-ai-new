@@ -9,7 +9,8 @@ import {
   LogOut,
   MessageSquarePlus,
   Scan,
-  FileScan
+  FileScan,
+  CircleUserRound
 } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { signOut } from "firebase/auth";
@@ -33,6 +34,7 @@ const navItems = [
   { href: "/dashboard/skin-analysis", icon: Scan, label: "Skin Analysis" },
   { href: "/dashboard/report-analysis", icon: FileScan, label: "Report Analysis" },
   { href: "/dashboard/health-chat", icon: MessageSquarePlus, label: "AI Health Chat" },
+  { href: "/dashboard/profile", icon: CircleUserRound, label: "Profile"},
 ];
 
 const NavLink = ({

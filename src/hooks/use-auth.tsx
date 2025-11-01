@@ -36,8 +36,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (loading) return;
 
     const isProtectedRoute = PROTECTED_ROUTES.some(route => pathname.startsWith(route));
-    const isPublicRoute = PUBLIC_ROUTES.includes(pathname);
-
+    
     if (!user && isProtectedRoute) {
       router.push('/login');
     }
