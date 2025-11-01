@@ -1,3 +1,4 @@
+
 import { Button } from "@/components/ui/button";
 import Image from "next/image";
 import Link from "next/link";
@@ -70,19 +71,16 @@ export default function Home() {
               </Button>
             </div>
           </div>
-          <div className="relative h-full min-h-[300px] md:min-h-0">
-            {heroImage && (
-              <div className="aspect-[4/3] rounded-2xl overflow-hidden shadow-2xl shadow-primary/20">
-                <Image
-                  src={heroImage.imageUrl}
-                  alt={heroImage.description}
-                  fill
-                  className="object-cover"
-                  data-ai-hint={heroImage.imageHint}
-                  priority
-                />
+          <div className="relative h-full min-h-[300px] md:min-h-0 flex items-center justify-center">
+            <div className="aspect-square w-full max-w-[400px] bg-background rounded-2xl shadow-2xl shadow-primary/20 flex items-center justify-center p-8">
+              <div className="text-center">
+                <h2 className="text-7xl font-bold tracking-tighter">
+                  <span className="text-foreground">Sehat</span>
+                  <span className="text-primary">AI</span>
+                </h2>
+                <p className="text-muted-foreground mt-2">Your Smart Health Partner</p>
               </div>
-            )}
+            </div>
           </div>
         </div>
       </section>
