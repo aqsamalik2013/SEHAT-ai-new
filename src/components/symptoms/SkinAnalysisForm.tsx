@@ -17,7 +17,7 @@ import { Separator } from "../ui/separator";
 import Image from "next/image";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { Input } from "../ui/input";
-import { Badge } from "../ui/badge";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "../ui/accordion";
 
 const formSchema = z.object({
   prompt: z.string().min(10, "Please describe the condition in at least 10 characters."),
@@ -154,7 +154,7 @@ export default function SkinAnalysisForm() {
                   <FormItem>
                     <FormLabel>Description of Condition</FormLabel>
                     <FormControl>
-                      <Textarea placeholder="e.g., This rash appeared on my arm 2 days ago. It's itchy and red." rows={3} {...field} />
+                      <Textarea placeholder="e.g., This rash appeared on my arm 2 days ago. It's itchy and red with small blisters." rows={3} {...field} />
                     </FormControl>
                     <FormDescription>Describe the symptoms, when they started, and any other relevant details.</FormDescription>
                     <FormMessage />
@@ -200,15 +200,18 @@ export default function SkinAnalysisForm() {
              </div>
              <Separator />
              <div>
-                <h3 className="font-semibold text-lg flex items-center gap-2 text-primary"><AlertTriangle /> Potential Considerations</h3>
-                 <div className="mt-2 pl-7 space-y-2">
-                    {analysisResult.potentialConsiderations.map((item, index) => (
-                      <p key={index} className="flex items-start">
-                        <span className="text-primary mr-2 mt-1">&#8226;</span>
-                        <span>{item}</span>
-                      </p>
+                <h3 className="font-semibold text-lg flex items-center gap-2 text-primary"><AlertTriangle /> Differential Diagnosis</h3>
+                <p className="text-sm text-muted-foreground mt-2 pl-7">Based on the visual analysis, here are some possibilities. These are not a diagnosis.</p>
+                 <Accordion type="single" collapsible className="w-full mt-4 pl-7">
+                    {analysisResult.differentialDiagnosis.map((item, index) => (
+                       <AccordionItem value={`item-${index}`} key={index}>
+                         <AccordionTrigger className="font-medium text-left">{item.condition}</AccordionTrigger>
+                         <AccordionContent className="whitespace-pre-wrap">
+                           <strong>Reasoning:</strong> {item.reasoning}
+                         </AccordionContent>
+                       </AccordionItem>
                     ))}
-                </div>
+                </Accordion>
              </div>
              <Separator />
              <div>
