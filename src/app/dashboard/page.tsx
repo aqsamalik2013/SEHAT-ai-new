@@ -17,7 +17,6 @@ export default function DashboardPage() {
 
   const fetchProfile = useCallback(async () => {
     if (user) {
-      setLoading(true);
       try {
         const docRef = doc(db, 'users', user.uid);
         const docSnap = await getDoc(docRef);
@@ -31,6 +30,8 @@ export default function DashboardPage() {
       } finally {
         setLoading(false);
       }
+    } else {
+      setLoading(false);
     }
   }, [user]);
 
@@ -52,28 +53,37 @@ export default function DashboardPage() {
         </h1>
       ) : (
          <h1 className="text-3xl font-bold text-foreground mb-8">
-          Welcome Back!
+          Welcome! Please complete your profile.
         </h1>
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <div className="lg:col-span-2 space-y-8">
-          {loading || !profile ? (
+          {loading ? (
             <Skeleton className="h-[400px] rounded-lg" />
-          ) : (
+          ) : profile ? (
              <UserProfile profile={profile} onProfileUpdate={handleProfileUpdate} />
+          ) : (
+            <div className="h-[400px] flex items-center justify-center rounded-lg border border-dashed">
+                <p className="text-muted-foreground">User profile not found. Please sign up again.</p>
+            </div>
           )}
         </div>
         <div className="space-y-8">
-            {loading || !profile ? (
+            {loading ? (
                 <>
-                    <Skeleton className="h-[200px] rounded-lg" />
+                    <Skeleton className="h-[300px] rounded-lg" />
                     <Skeleton className="h-[200px] rounded-lg" />
                 </>
-            ) : (
+            ) : profile ? (
                 <>
                     <HealthStats profile={profile} />
                     <HealthTip profile={profile} />
+                </>
+            ) : (
+                 <>
+                    <Skeleton className="h-[300px] rounded-lg" />
+                    <Skeleton className="h-[200px] rounded-lg" />
                 </>
             )}
         </div>
