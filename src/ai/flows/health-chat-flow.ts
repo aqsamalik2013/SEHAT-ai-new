@@ -68,9 +68,10 @@ const healthChatFlow = ai.defineFlow(
       });
     }
     
-    const {text} = await ai.generate(
-      `${healthChatPrompt}${conversationContext}\n\nUser's current question: ${query}\n\nProvide your response:`
-    );
+    const {text} = await ai.generate({
+      model: 'googleai/gemini-2.5-flash',
+      prompt: `${healthChatPrompt}${conversationContext}\n\nUser's current question: ${query}\n\nProvide your response:`
+    });
     return {answer: text};
   }
 );

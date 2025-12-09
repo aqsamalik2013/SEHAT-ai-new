@@ -10,7 +10,13 @@ import {
   MessageSquarePlus,
   Scan,
   FileScan,
-  CircleUserRound
+  CircleUserRound,
+  Stethoscope,
+  Pill,
+  AlarmClock,
+  HandHeart,
+  ShoppingBasket,
+  BadgeDollarSign
 } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { signOut } from "firebase/auth";
@@ -32,6 +38,12 @@ const navItems = [
   { href: "/dashboard/skin-analysis", icon: Scan, label: "Skin Analysis" },
   { href: "/dashboard/report-analysis", icon: FileScan, label: "Report Analysis" },
   { href: "/dashboard/health-chat", icon: MessageSquarePlus, label: "AI Health Chat" },
+  { href: "/dashboard/scan-prescription", icon: Stethoscope, label: "Scan Prescription" },
+  { href: "/dashboard/explain-medicines", icon: Pill, label: "Explain Medicines" },
+  { href: "/dashboard/find-generics", icon: BadgeDollarSign, label: "Find Cheaper Generics" },
+  { href: "/dashboard/smart-reminders", icon: AlarmClock, label: "Smart Reminders" },
+  { href: "/dashboard/donate-medicines", icon: HandHeart, label: "Donate Medicines" },
+  { href: "/dashboard/claim-medicines", icon: ShoppingBasket, label: "Claim Medicines" },
   { href: "/dashboard/profile", icon: CircleUserRound, label: "Profile"},
 ];
 
