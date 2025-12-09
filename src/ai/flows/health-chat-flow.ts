@@ -13,7 +13,6 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
-import {Message} from 'genkit/model';
 
 const HealthChatInputSchema = z.object({
   query: z.string().describe("The user's health-related question."),
@@ -60,17 +59,18 @@ const healthChatFlow = ai.defineFlow(
   async input => {
     const {query, history} = input;
     
-    // Combine history with the new query
-    const messages: Message[] = (history || []).map(h => ({ role: h.role, content: h.content }));
-    messages.push({ role: 'user', content: query });
+    // Build conversation context from history
+    let conversationContext = '';
+    if (history && history.length > 0) {
+      conversationContext = '\n\nPrevious conversation:\n';
+      history.forEach(msg => {
+        conversationContext += `${msg.role === 'user' ? 'User' : 'Assistant'}: ${msg.content}\n`;
+      });
+    }
     
-    const {text} = await ai.generate({
-      // The prompt is now the full message history
-      prompt: messages.map(m => m.content), 
-      model: 'googleai/gemini-2.5-flash',
-      history: history as Message[],
-      system: healthChatPrompt,
-    });
+    const {text} = await ai.generate(
+      `${healthChatPrompt}${conversationContext}\n\nUser's current question: ${query}\n\nProvide your response:`
+    );
     return {answer: text};
   }
 );

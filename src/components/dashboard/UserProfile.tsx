@@ -68,7 +68,9 @@ export default function UserProfile({ profile, onProfileUpdate }: UserProfilePro
     defaultValues: {
       fullName: profile.fullName || "",
       age: profile.age || undefined,
-      gender: profile.gender || undefined,
+      gender: (profile.gender === "Male" || profile.gender === "Female" || profile.gender === "Other") 
+        ? profile.gender as "Male" | "Female" | "Other" 
+        : undefined,
       weight: profile.weight || undefined,
       height: profile.height || undefined,
       allergies: profile.allergies || "",
@@ -82,7 +84,9 @@ export default function UserProfile({ profile, onProfileUpdate }: UserProfilePro
     form.reset({
       fullName: profile.fullName || "",
       age: profile.age || undefined,
-      gender: profile.gender || undefined,
+      gender: (profile.gender === "Male" || profile.gender === "Female" || profile.gender === "Other") 
+        ? profile.gender as "Male" | "Female" | "Other" 
+        : undefined,
       weight: profile.weight || undefined,
       height: profile.height || undefined,
       allergies: profile.allergies || "",

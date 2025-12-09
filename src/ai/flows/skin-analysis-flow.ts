@@ -57,7 +57,6 @@ const skinAnalysisFlow = ai.defineFlow(
     name: 'skinAnalysisFlow',
     inputSchema: SkinAnalysisInputSchema,
     outputSchema: SkinAnalysisOutputSchema,
-    model: 'googleai/gemini-2.5-flash',
   },
   async input => {
     const {output} = await skinAnalysisPrompt(input);

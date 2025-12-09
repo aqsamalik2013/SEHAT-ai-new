@@ -60,7 +60,6 @@ const reportAnalysisFlow = ai.defineFlow(
     name: 'reportAnalysisFlow',
     inputSchema: ReportAnalysisInputSchema,
     outputSchema: ReportAnalysisOutputSchema,
-    model: 'googleai/gemini-2.5-flash',
   },
   async input => {
     const {output} = await reportAnalysisPrompt(input);
